@@ -35,6 +35,8 @@ class Settings extends Model
      * $model->{$attribute} directly (Repeater's JSON preset), which Eloquent answers with null for an
      * arrow key: the form then opened empty and saving it again erased the rows (#13). Read such keys
      * from the JSON column; writing them already works.
+     *
+     * @param mixed $key
      */
     public function getAttribute($key)
     {
