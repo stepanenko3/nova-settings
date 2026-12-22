@@ -51,7 +51,7 @@ And run `php artisan migrate`
 Next up, you must register the tool with Nova. This is typically done in the `tools` method of the `NovaServiceProvider`.
 
 ```php
-// in app/Providers/NovaServiceProvder.php
+// in app/Providers/NovaServiceProvider.php
 
 // ...
 
@@ -62,6 +62,20 @@ public function tools()
         new \Stepanenko3\NovaSettings\NovaSettingsTool(),
     ];
 }
+```
+
+The tool adds a "Settings" item to Nova's default menu. If you build the menu yourself with `Nova::mainMenu()`,
+Nova does not add tools' items, so add it there:
+
+```php
+use Illuminate\Http\Request;
+use Laravel\Nova\Nova;
+use Stepanenko3\NovaSettings\NovaSettingsTool;
+
+Nova::mainMenu(fn (Request $request) => [
+    // ...
+    (new NovaSettingsTool())->menu($request),
+]);
 ```
 
 Create your own configuration classes in app/Nova/Settings
