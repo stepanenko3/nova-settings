@@ -30,6 +30,25 @@ class Settings extends Model
         'deleted' => SettingsDeleted::class,
     ];
 
+    /**
+     * Type fields are bound to "settings->name". Most Nova fields read them with data_get(), but some read
+     * $model->{$attribute} directly (Repeater's JSON preset), which Eloquent answers with null for an
+     * arrow key: the form then opened empty and saving it again erased the rows (#13). Read such keys
+     * from the JSON column; writing them already works.
+     *
+     * @param mixed $key
+     */
+    public function getAttribute($key)
+    {
+        if (str_contains($key, '->')) {
+            [$column, $path] = explode('->', $key, 2);
+
+            return data_get(parent::getAttribute($column), str_replace('->', '.', $path));
+        }
+
+        return parent::getAttribute($key);
+    }
+
     protected function casts(): array
     {
         return [
