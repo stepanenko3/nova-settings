@@ -5,7 +5,6 @@ namespace Stepanenko3\NovaSettings;
 use Illuminate\Http\Request;
 use Laravel\Nova\Menu\MenuSection;
 use Laravel\Nova\Tool;
-use Stepanenko3\NovaSettings\Resources\Settings;
 
 class NovaSettingsTool extends Tool
 {
@@ -17,7 +16,7 @@ class NovaSettingsTool extends Tool
     public function menu(
         Request $request,
     ) {
-        return MenuSection::resource(Settings::class)
+        return MenuSection::resource(config('nova-settings.resource'))
             ->icon('cog');
     }
 }

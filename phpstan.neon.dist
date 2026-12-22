@@ -1,0 +1,6 @@
+# Laravel Nova is a paid package: CI and local checks use the small stand-in in
+# tests/Fixtures/nova-stub, which has only the parts of Nova this package uses.
+parameters:
+    level: 5
+    paths:
+        - src

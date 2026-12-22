@@ -1,5 +1,8 @@
 {
     "preset": "laravel",
+    "exclude": [
+        "tests/Fixtures"
+    ],
     "rules": {
         "@PSR12": true,
         "@PSR12:risky": true,
@@ -101,9 +104,10 @@
         "magic_constant_casing": true,
         "magic_method_casing": true,
         "method_argument_space": {
-            "on_multiline": "ensure_single_line",
+            "on_multiline": "ensure_fully_multiline",
             "after_heredoc": true,
-            "keep_multiple_spaces_after_comma": true
+            "keep_multiple_spaces_after_comma": true,
+            "attribute_placement": "standalone"
         },
         "method_chaining_indentation": true,
         "multiline_comment_opening_closing": true,
@@ -192,7 +196,20 @@
             "position": "beginning",
             "only_booleans": true
         },
-        "ordered_class_elements": true,
+        "ordered_class_elements": {
+            "order": [
+                "use_trait",
+                "case",
+                "constant",
+                "property",
+                "construct",
+                "destruct",
+                "method:__invoke",
+                "phpunit",
+                "method",
+                "magic"
+            ]
+        },
         "ordered_interfaces": true,
         "ordered_imports": true,
         "phpdoc_add_missing_param_annotation": true,
@@ -386,10 +403,6 @@
         "set_type_to_cast": true,
         "string_length_to_empty": true,
         "ternary_to_elvis_operator": true,
-
-
-
-
         "declare_strict_types": false,
         "yoda_style": false,
         "group_import": false,

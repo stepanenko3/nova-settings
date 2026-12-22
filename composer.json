@@ -2,22 +2,23 @@
     "name": "stepanenko3/nova-settings",
     "description": "This Laravel Nova settings tool based on env, using nativ nova fields and resources",
     "keywords": [
-      "laravel",
-      "nova",
-      "settings"
+        "laravel",
+        "nova",
+        "settings"
     ],
     "license": "MIT",
     "require": {
-        "php": ">=8.0",
+        "php": "^8.2",
+        "laravel/framework": "^12.0|^13.0",
         "laravel/nova": "^5.0",
-        "spatie/laravel-activitylog": "^4.4.0"
+        "spatie/laravel-activitylog": "^4.12|^5.0"
     },
-    "repositories": [
-        {
+    "repositories": {
+        "nova": {
             "type": "composer",
-            "url": "https://laravelsatis.com"
+            "url": "https://nova.laravel.com"
         }
-    ],
+    },
     "autoload": {
         "psr-4": {
             "Stepanenko3\\NovaSettings\\": "src/"
@@ -25,6 +26,11 @@
         "files": [
             "src/helpers.php"
         ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Stepanenko3\\NovaSettings\\Tests\\": "tests/"
+        }
     },
     "extra": {
         "laravel": {
@@ -39,7 +45,12 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require-dev": {
-        "phpstan/phpstan": "^2.0",
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.0|^12.0|^13.0",
         "tightenco/duster": "^3.0"
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }

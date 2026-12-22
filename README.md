@@ -22,8 +22,10 @@ This Laravel Nova settings tool based on env, using nativ nova fields and resour
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.2`
+- `laravel/framework: ^12.0|^13.0`
+- `laravel/nova: ^5.0`
+- `spatie/laravel-activitylog: ^4.12|^5.0` (changes are logged; publish and run its migration)
 
 ## Installation
 
@@ -158,8 +160,11 @@ Click on the `"Settings"` menu item in your Nova app to see the tool.
 
 Use helper function for access the settings
 ``` php
-// settings(string|null $section, string|null $key = null, string|null $default = null, string|null $env = null)
-settings('demo', 'key', 'defaultValue', config('app.env'))
+// settings(?string $section, ?string $key = null, mixed $default = null, ?string $env = null)
+settings('demo');                          // all settings of the section (array)
+settings('demo', 'key', 'defaultValue');   // the default is used when the key is missing or empty (null)
+settings('demo', 'group.key');             // nested keys: "group.key" or "group->key"
+settings('demo', 'key', env: 'production'); // another env (default: config('app.env'))
 ```
 
 Get `cart_link` value from `General` settings in current Env
