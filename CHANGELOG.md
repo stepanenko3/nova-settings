@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.0.1
+
+- Fixed (#13): a `Repeater` in a settings type opened empty on the edit form (the rows were stored), and saving
+  the form again erased them. Nova's Repeater reads `$model->{'settings->links'}`, which Eloquent answered with
+  null; the `Settings` model now reads `column->path` keys from the JSON column. `MultiSelect` already worked.
+
 ## 2.0.0 (unreleased)
 
 - Requires PHP 8.2+, Laravel 12 or 13, Nova 5 and spatie/laravel-activitylog 4.12+ or 5.

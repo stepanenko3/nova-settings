@@ -23,6 +23,28 @@ class SettingsHelperTest extends TestCase
     }
 
     #[Test]
+    public function arrow_keys_read_from_the_settings_column(): void
+    {
+        // #13: Nova's Repeater reads $model->{'settings->links'}; it was null, so the form opened empty.
+        $links = [['type' => 'link-item', 'fields' => ['label' => 'Docs', 'url' => 'https://example.test']]];
+        $model = $this->store('demo', ['links' => $links, 'nested' => ['deep' => ['x' => 1]]]);
+
+        $this->assertSame($links, $model->{'settings->links'});
+        $this->assertSame('Docs', $model->getAttribute('settings->links->0->fields->label'));
+        $this->assertSame(1, $model->{'settings->nested->deep->x'});
+        $this->assertNull($model->{'settings->missing'});
+        $this->assertSame('demo', $model->slug);
+
+        // Writing through an arrow key (as Nova does on save) still works and reads back.
+        $model->setAttribute('settings->links', null);
+        $model->setAttribute('settings->links->0->type', 'link-item');
+        $model->setAttribute('settings->links->0->fields->label', 'New');
+        $model->save();
+
+        $this->assertSame([['type' => 'link-item', 'fields' => ['label' => 'New']]], $model->fresh()->{'settings->links'});
+    }
+
+    #[Test]
     public function the_default_is_used_for_missing_and_null_values(): void
     {
         // #19: a key saved empty from Nova is stored as null.
