@@ -4,15 +4,17 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 
 if (!function_exists('settings')) {
+    /**
+     * The settings of a section (an array), or one key of them ("a.b" or "a->b").
+     * The default is returned when the key is missing or its value is null.
+     */
     function settings(
         ?string $section,
         ?string $key = null,
-        ?string $default = null,
+        mixed $default = null,
         ?string $env = null,
     ): mixed {
-        if (!$env) {
-            $env = config('app.env');
-        }
+        $env ??= config('app.env');
 
         $configKey = 'nova-settings.storage.' . $section . '.' . $env;
 
@@ -40,16 +42,9 @@ if (!function_exists('settings')) {
             return $settings;
         }
 
-        $key = str_ireplace(
-            search: '->',
-            replace: '.',
-            subject: $key,
-        );
-
         return data_get(
             target: $settings,
-            key: $key,
-            default: $default,
-        );
+            key: str_ireplace('->', '.', $key),
+        ) ?? value($default);
     }
 }

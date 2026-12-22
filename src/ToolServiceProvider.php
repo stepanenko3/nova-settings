@@ -2,12 +2,13 @@
 
 namespace Stepanenko3\NovaSettings;
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Nova\Nova;
-use Illuminate\Support\Facades\Event;
-use Stepanenko3\NovaSettings\Events\SettingsUpdated;
 use Stepanenko3\NovaSettings\Events\SettingsDeleted;
-use Illuminate\Support\Facades\Cache;
+use Stepanenko3\NovaSettings\Events\SettingsUpdated;
 
 class ToolServiceProvider extends ServiceProvider
 {
@@ -24,9 +25,10 @@ class ToolServiceProvider extends ServiceProvider
         ], 'migrations');
 
         $this->app->booted(function (): void {
-            Nova::resources([
-                config('nova-settings.resource'),
-            ]);
+            $resource = config('nova-settings.resource');
+            $resource::$model = config('nova-settings.model');
+
+            Nova::resources([$resource]);
         });
 
         Event::listen(
@@ -35,7 +37,13 @@ class ToolServiceProvider extends ServiceProvider
                 SettingsDeleted::class,
             ],
             function (SettingsUpdated | SettingsDeleted $event): void {
-                Cache::forget('settings.' . $event->model->slug . '.' . $event->model->env);
+                // settings() keeps what it read in the cache and in the config of this process (#18).
+                foreach (array_unique([$event->model->getOriginal('slug'), $event->model->slug]) as $slug) {
+                    foreach (array_unique([$event->model->getOriginal('env'), $event->model->env]) as $env) {
+                        Cache::forget('settings.' . $slug . '.' . $env);
+                        Config::set('nova-settings.storage.' . $slug . '.' . $env, null);
+                    }
+                }
             },
         );
     }

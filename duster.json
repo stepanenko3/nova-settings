@@ -1,14 +1,14 @@
 {
     "exclude": [
         "bootstrap",
-        "config"
+        "config",
+        "tests/Fixtures"
     ],
     "scripts": {
         "lint": {
             "phpstan": [
                 "./vendor/bin/phpstan",
                 "analyse",
-                "src",
                 "--memory-limit=1G"
             ]
         }

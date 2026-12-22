@@ -3,20 +3,25 @@
 namespace Stepanenko3\NovaSettings\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Stepanenko3\NovaSettings\Events\SettingsDeleted;
 use Stepanenko3\NovaSettings\Events\SettingsUpdated;
+use Stepanenko3\NovaSettings\Models\Concerns\LogsSettingsActivity;
 
+/**
+ * @property int $id
+ * @property null|string $slug
+ * @property null|string $env
+ * @property null|class-string $type
+ * @property null|array $settings
+ */
 class Settings extends Model
 {
-    use LogsActivity;
+    use LogsSettingsActivity;
 
     protected $fillable = [
         'slug',
         'env',
         'type',
-        'fields',
         'settings',
     ];
 
@@ -25,17 +30,9 @@ class Settings extends Model
         'deleted' => SettingsDeleted::class,
     ];
 
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-            ->logFillable()
-            ->logOnlyDirty();
-    }
-
     protected function casts(): array
     {
         return [
-            'fields' => 'array',
             'settings' => 'array',
         ];
     }

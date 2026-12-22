@@ -2,6 +2,7 @@
 
 namespace Stepanenko3\NovaSettings\Resources;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Stepanenko3\NovaSettings\Types\AbstractType;
 use Illuminate\Http\Request;
@@ -17,7 +18,8 @@ use ReflectionClass;
 
 class Settings extends Resource
 {
-    public static $model;
+    /** Set from config('nova-settings.model') when the package boots. */
+    public static $model = \Stepanenko3\NovaSettings\Models\Settings::class;
 
     public static $title = 'slug';
 
@@ -44,11 +46,11 @@ class Settings extends Resource
         return __('Settings');
     }
 
-    public static function newModel()
+    public static function newModel(): Model
     {
-        self::$model =  config('nova-settings.model');
+        $model = config('nova-settings.model', static::$model);
 
-        return new self::$model();
+        return new $model();
     }
 
     public function fields(
@@ -56,8 +58,8 @@ class Settings extends Resource
     ): array {
         $fields = [];
 
-        if ($this->type && class_exists($this->type)) {
-            $fields = (new $this->type())->getFields('settings');
+        if ($this->resource->type && is_subclass_of($this->resource->type, AbstractType::class)) {
+            $fields = (new ($this->resource->type)())->getFields('settings');
         }
 
         return [
@@ -107,23 +109,19 @@ class Settings extends Resource
                 ->creationRules([
                     'required',
                     'max:255',
-                    Rule::unique('settings', 'slug')
-                        ->where(function (Builder $query) use ($request) {
-                            return $query
-                                ->where('env', $request->env)
-                                ->where('type', $request->type);
-                        }),
+                    Rule::unique(static::newModel()->getTable(), 'slug')
+                        ->where(fn (Builder $query) => $query
+                            ->where('env', $request->input('env'))
+                            ->where('type', $request->input('type'))),
                 ])
                 ->updateRules([
                     'required',
                     'max:255',
-                    Rule::unique('settings', 'slug')
-                        ->where(function (Builder $query) use ($request) {
-                            return $query
-                                ->where('env', $request->env)
-                                ->where('type', $request->type ?: $this->type);
-                        })
-                        ->ignore($request->resourceId),
+                    Rule::unique(static::newModel()->getTable(), 'slug')
+                        ->where(fn (Builder $query) => $query
+                            ->where('env', $request->input('env'))
+                            ->where('type', $request->input('type') ?: $this->resource->type))
+                        ->ignore($request->route('resourceId')),
                 ]),
 
             Text::make(__('Env'), 'env')
@@ -144,7 +142,7 @@ class Settings extends Resource
         ];
     }
 
-    protected function data()
+    protected function data(): array
     {
         return [
             DateTime::make(__('Created At'), 'created_at')
